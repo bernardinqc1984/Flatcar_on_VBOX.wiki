@@ -9,7 +9,7 @@
 
 3. Create a working directory : 
 
-`mkdir -p ~/flatcar ; cd ~/flatcar`
+        mkdir -p ~/flatcar ; cd ~/flatcar
 
 
 ## Running Flatcar Linux Container on VirtualBox
@@ -18,15 +18,15 @@
 
 There is a script to simplify your journey, the only thing you need to do, it is downloading the script.
 
-`wget https://raw.githubusercontent.com/flatcar/scripts/main/contrib/create-coreos-vdi`
+        wget https://raw.githubusercontent.com/flatcar/scripts/main/contrib/create-coreos-vdi
 
-`chmod +x create-coreos-vdi`
+        chmod +x create-coreos-vdi
 
 To run the script, you can specify a destination location and the Flatcar Container Linux version.
 
 In this case, the destination location will be: **/data/VirtualBox/Templates**
 
-`./create-coreos-vdi -d /data/VirtualBox/Templates `
+        ./create-coreos-vdi -d /data/VirtualBox/Templates 
 
 _This command line will download a Virtualbox Flatcar disk image and put it in the destination location  **"/data/VirtualBox/Templates/flatcar_production_3975.2.1.vdi"**_
 
@@ -54,15 +54,15 @@ _**After the script has finished successfully, the Flatcar Container Linux image
 
    2.1 You need a config-drive to configure at least one SSH key to access the virtual machines.
 
-       `wget https://raw.github.com/flatcar/scripts/main/contrib/create-basic-configdrive`
+        wget https://raw.github.com/flatcar/scripts/main/contrib/create-basic-configdrive
 
    2.2 Make it executable
  
-       `chmod +x create-basic-configdrive`
+        chmod +x create-basic-configdrive
 
    2.3 Create de config-drive with your ssh key inside the image
 
-       `./create-basic-configdrive -H my_vm01 -S ~/.ssh/id_rsa.pub`
+        ./create-basic-configdrive -H my_vm01 -S ~/.ssh/id_rsa.pub
 
    2.4 Result
 
@@ -76,29 +76,29 @@ _**An ISO file named my_vm01.iso will be created that will configure a virtual m
 
 1. For VM1
 
-`VBoxManage clonehd /data/VirtualBox/Templates/flatcar_production_3975.2.1.vdi my_vm01.vdi`
+        VBoxManage clonehd /data/VirtualBox/Templates/flatcar_production_3975.2.1.vdi my_vm01.vdi
 
    1.1 Resize virtual disk to 20 GB
 
-      `VBoxManage modifyhd my_vm01.vdi --resize 20480`
+        VBoxManage modifyhd my_vm01.vdi --resize 20480
 
 
 2. For VM2
 
-`VBoxManage clonehd /data/VirtualBox/Templates/flatcar_production_3975.2.1.vdi my_vm02.vdi`
+        VBoxManage clonehd /data/VirtualBox/Templates/flatcar_production_3975.2.1.vdi my_vm02.vdi
 
    2.1 Resize virtual disk to 20 GB
 
-   `VBoxManage modifyhd my_vm02.vdi --resize 20480`
+       VBoxManage modifyhd my_vm02.vdi --resize 20480
 
 
 3. For VM3
 
-`VBoxManage clonehd /data/VirtualBox/Templates/flatcar_production_3975.2.1.vdi my_vm03.vdi`
+       VBoxManage clonehd /data/VirtualBox/Templates/flatcar_production_3975.2.1.vdi my_vm03.vdi
 
    3.1 Resize virtual disk to 20 GB
 
-      `VBoxManage modifyhd my_vm03.vdi --resize 20480`
+       VBoxManage modifyhd my_vm03.vdi --resize 20480
 
 
 
@@ -170,15 +170,202 @@ Next, **Virtual Hard disk**
 
 :+1: To easily log into the virtual machines, I recommend you to go to the virtual machine settings and click the Network and change the parameter **Attached to** from **NAT** to Bridge Adapter, this way, **your virtual machine will get an IP address from your router**.
 
-ssh core@VM_IP_Address
+        ssh core@VM_IP_Address
 
 If you want to keep using the NAT with the NAT IP 10.0.2.15, go to the virtual machine settings and click the Network tab then Port Forwarding. Add the rule “Host Port: 2222; Guest Port 22” then connect using the command.
 
-`ssh core@localhost -p2222`
+        ssh core@localhost -p2222
 
 
-## Deploy Kubernetes
+## Deploy Kubernetes using kubespray
 
+
+### Clone kubespray repository
+
+        git clone https://github.com/kubernetes-sigs/kubespray.git
+
+:+1: In this case the kubernetes version that we will be using will **1.29.5** because of the flatcar version which is **3975.21** that uses **containerd-1.17.17** https://www.flatcar.org/releases
+
+        cd kubespray
+
+### Install Ansible on RHEL based systems
+
+        sudo yum -y install epel-release
+        sudo yum -y install python39 python39-pip
+
+### Install requirements
+
+        sudo pip install -r requirements.txt
+   
+   
+      ansible [core 2.16.11]
+
+        config file = /home/charlesz/Documents/GIT/kubespray/ansible.cfg
+
+        configured module search path = ['/home/charlesz/Documents/GIT/kubespray/library']
+
+        ansible python module location = /usr/lib/python3.12/site-packages/ansible
+
+        ansible collection location = /home/charlesz/.ansible/collections:/usr/share/ansible/collections
+
+        executable location = /usr/bin/ansible
+
+        python version = 3.12.6 (main, Sep  9 2024, 00:00:00) [GCC 14.2.1 20240801 (Red Hat 14.2.1-1)] (/usr/bin/python3)
+
+        jinja version = 3.1.4
+
+        libyaml = True
+   
+
+### Copy sample inventory to your desired file that will contain server ips / hostnames.
+
+        cp -rfp inventory/sample inventory/k8scluster
+
+        $ vim inventory/k8scluster/inventory.ini
+        # Configure 'ip' variable to bind kubernetes services on a
+        # ## different ip than the default iface
+        # ## We should set etcd_member_name for etcd cluster. The node that is not a etcd member do not need to set the value, or can set the      empty string value.
+        [all]
+        master01  ansible_host=192.168.1.154  etcd_member_name=etcd1 ansible_user=core
+        node01  ansible_host=192.168.1.155  etcd_member_name= ansible_user=core
+        node02  ansible_host=192.168.1.156  etcd_member_name= ansible_user=core
+
+        [kube_control_plane]
+        master01
+
+        [etcd]
+        master01
+
+        [kube_node]
+        node02
+        node01
+
+        [calico_rr]
+
+        [k8s_cluster:children]
+        kube_control_plane
+        kube_node
+
+
+:+1:  For Flatcar Linux we need to set binaries directory to **/opt/bin**
+
+        $ vim inventory/k8scluster/group_vars/all/all.yml
+        bin_dir: /opt/bin
+
+### For Flatcar Linux we need to set binaries directory to /opt/bin
+
+        ansible-playbook -i inventory/k8scluster/inventory.ini  --become --become-user=root cluster.yml -e '{"ansible_interpreter_python_fallback":["/opt/bin/pypy3/bin/python"]}'
+
+
+### Result
+
+        PLAY RECAP           
+        ****************************************************************************************************************************
+        master01                   : ok=684  changed=127  unreachable=0    failed=0    skipped=1261 rescued=0    ignored=10
+        node01                     : ok=461  changed=79   unreachable=0    failed=0    skipped=751  rescued=0    ignored=3
+        node02                     : ok=461  changed=79   unreachable=0    failed=0    skipped=751  rescued=0    ignored=3
+
+        Monday 1 October 2024  18:35:07 +0300 (0:00:00.035)       1:56:10.043 *******
+        ===============================================================================
+        container-engine/containerd : download_file | Download item ----------------------------------------------------------------- 1198.28s
+        download : download_file | Download item ------------------------------------------------------------------------------------ 1082.30s
+        bootstrap-os : Run bootstrap. ----------------------------------------------------------------------------------------------- 906.86s
+        download : download_file | Download item ------------------------------------------------------------------------------------ 740.89s
+        download : download_file | Download item ------------------------------------------------------------------------------------ 325.12s
+        download : download_container | Download image if required ------------------------------------------------------------------ 261.87s
+        container-engine/runc : download_file | Download item ----------------------------------------------------------------------- 222.89s
+        container-engine/nerdctl : download_file | Download item -------------------------------------------------------------------- 216.89s
+        download : download_container | Download image if required ------------------------------------------------------------------ 179.04s
+        download : download_container | Download image if required ------------------------------------------------------------------ 146.23s
+        download : download_file | Download item ------------------------------------------------------------------------------------ 142.42s
+        download : download_container | Download image if required ------------------------------------------------------------------ 134.31s
+        download : download_container | Download image if required ------------------------------------------------------------------ 131.73s
+        download : download_container | Download image if required ------------------------------------------------------------------ 119.94s
+        download : download_file | Download item ------------------------------------------------------------------------------------ 87.45s
+        download : download_container | Download image if required ------------------------------------------------------------------ 79.16s
+        download : download_container | Download image if required ------------------------------------------------------------------ 70.60s
+        download : download_file | Download item ------------------------------------------------------------------------------------ 55.45s
+        download : download_file | Download item ------------------------------------------------------------------------------------- 276.23s
+
+
+### Login to one of the ckuster machines
+
+
+        $ ssh core@192.168.1.154
+          The authenticity of host '192.168.1.154 (192.168.1.154)' can't be established.
+          ED25519 key fingerprint is SHA256:LgZMHuqoI4TdypWAhnTkMHZ3ejMuXUnn4oaQQ+GvLeE.
+          This host key is known by the following other names/addresses:
+               ~/.ssh/known_hosts:20: master01
+          Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+          Warning: Permanently added '192.168.1.154' (ED25519) to the list of known hosts.
+          Last login: Wed Oct  2 11:21:28 UTC 2024 from 192.168.1.145 on pts/2
+          Flatcar Container Linux by Kinvolk stable 3975.2.1
+          Failed Units: 1
+            user-configdrive.service
+          core@master01 ~ $ 
+
+### On the master / control plane node(s) the API server should be bound on port 6443
+
+        core@master01 ~ $ ss -tunelp | grep 6443
+        tcp   LISTEN 0      4096                                   *:6443             *:*    ino:12620 sk:15 cgroup:/kubepods.slice/kubepods- burstable.slice/kubepods-burstable-pod90b4f4fdab3cd95b5c5881e0ff2e5a1b.slice/cri-containerd-8f380291351a34830005a01c20a7c90eb80d87f8f10114d6b8fd4330ebfffa67.scope v6only:0 <->
+
+
+### Listing containers with crictl command
+
+
+        core@master01 ~ $ sudo crictl ps
+        CONTAINER           IMAGE               CREATED             STATE               NAME                      ATTEMPT             POD ID              POD
+        5398eae7c59e3       e579eb50f57be       2 hours ago         Running             kube-scheduler            10                  ac77b6a0c764d       kube-scheduler-master01
+        426a06d910dcd       2242ad7f7c41a       2 hours ago         Running             kube-controller-manager   12                  cf5f1fb566276       kube-controller-manager-master01
+        67f066efb170e       b6d1a4be0743f       3 hours ago         Running             autoscaler                1                   0d4de8c73538e       dns-autoscaler-6f4b597d8c-fnn8f
+        4dc5f27883077       5c6ffd2b2a1d0       3 hours ago         Running             calico-node               1                   1f89e33a053a2       calico-node-t2ngp
+        aa7151ced805c       cbb01a7bd410d       3 hours ago         Running             coredns                   1                   bb16e502928ac       coredns-69db55dd76-xvrdk
+        1ce2b5e1404ee       59d295ba73230       3 hours ago         Running             node-cache                2                   ebabb5029c13c       nodelocaldns-zvqvd
+        48c782509742e       2019bbea5542a       3 hours ago         Running             kube-proxy                1                   7403a60393f56       kube-proxy-zl8jl
+        8f380291351a3       b36112597a5f1       3 hours ago         Running             kube-apiserver            1                   b501e9dc0cd66       kube-apiserver-master01
+
+
+### Copy kubeconfig file
+
+        core@master01 ~ $ ls /etc/kubernetes/admin.conf
+
+#### Create ~/.kube directory and copy the file.
+
+        core@master01 ~ $ mkdir -p ~/.kube
+
+        core@master01 ~ $ sudo cp /etc/kubernetes/admin.conf ~/.kube/config 
+
+        core@master01 ~ $ sudo chown core:core ~/.kube/config
+
+#### You should be able to query your cluster using kubectl command line tool.
+
+        core@master01 ~ $ kubectl  get nodes -o wide
+        NAME       STATUS   ROLES           AGE   VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE                                             KERNEL-VERSION   CONTAINER-RUNTIME
+        master01   Ready    control-plane   47h   v1.29.5   192.168.1.154   <none>        Flatcar Container Linux by Kinvolk 3975.2.1 (Oklo)   6.6.48-flatcar   containerd://1.7.16
+        node01     Ready    <none>          47h   v1.29.5   192.168.1.155   <none>        Flatcar Container Linux by Kinvolk 3975.2.1 (Oklo)   6.6.48-flatcar   containerd://1.7.16
+        node02     Ready    <none>          47h   v1.29.5   192.168.1.156   <none>        Flatcar Container Linux by Kinvolk 3975.2.1 (Oklo)   6.6.48-flatcar   containerd://1.7.16
+
+
+#### Copy kubeconfig file on the management server
+From the management server
+
+        $ mkdir -p ~/.kube
+
+        $ scp core@master01:~/.kube/config .
+          config                                                                                                                                                   100% 5661     2.6MB/s   00:00
+
+        $ mv config ~/.kube/
+
+#### Change the IP address in the config file
+
+        $ sed -i -e 's/127\.0\.0\.1/192\.168\.1\.145/g' config
+
+
+        $ kubectl get nodes -o wide
+        NAME       STATUS   ROLES           AGE   VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE                                             KERNEL-VERSION   CONTAINER-RUNTIME
+        master01   Ready    control-plane   47h   v1.29.5   192.168.1.154   <none>        Flatcar Container Linux by Kinvolk 3975.2.1 (Oklo)   6.6.48-flatcar   containerd://1.7.16
+        node01     Ready    <none>          47h   v1.29.5   192.168.1.155   <none>        Flatcar Container Linux by Kinvolk 3975.2.1 (Oklo)   6.6.48-flatcar   containerd://1.7.16
+        node02     Ready    <none>          47h   v1.29.5   192.168.1.156   <none>        Flatcar Container Linux by Kinvolk 3975.2.1 (Oklo)   6.6.48-flatcar   containerd://1.7.16
 
 
 
