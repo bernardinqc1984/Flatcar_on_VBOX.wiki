@@ -54,15 +54,15 @@ _**After the script has finished successfully, the Flatcar Container Linux image
 
    2.1 You need a config-drive to configure at least one SSH key to access the virtual machines.
 
-`wget https://raw.github.com/flatcar/scripts/main/contrib/create-basic-configdrive`
+       `wget https://raw.github.com/flatcar/scripts/main/contrib/create-basic-configdrive`
 
    2.2 Make it executable
-
-`chmod +x create-basic-configdrive`
+ 
+       `chmod +x create-basic-configdrive`
 
    2.3 Create de config-drive with your ssh key inside the image
 
-`./create-basic-configdrive -H my_vm01 -S ~/.ssh/id_rsa.pub`
+       `./create-basic-configdrive -H my_vm01 -S ~/.ssh/id_rsa.pub`
 
    2.4 Result
 
@@ -78,29 +78,108 @@ _**An ISO file named my_vm01.iso will be created that will configure a virtual m
 
 `VBoxManage clonehd /data/VirtualBox/Templates/flatcar_production_3975.2.1.vdi my_vm01.vdi`
 
-1.1 Resize virtual disk to 20 GB
+   1.1 Resize virtual disk to 20 GB
 
-`VBoxManage modifyhd my_vm01.vdi --resize 20480`
+      `VBoxManage modifyhd my_vm01.vdi --resize 20480`
 
 
 2. For VM2
 
 `VBoxManage clonehd /data/VirtualBox/Templates/flatcar_production_3975.2.1.vdi my_vm02.vdi`
 
-2.1 Resize virtual disk to 20 GB
+   2.1 Resize virtual disk to 20 GB
 
-`VBoxManage modifyhd my_vm02.vdi --resize 20480`
-
+   `VBoxManage modifyhd my_vm02.vdi --resize 20480`
 
 
 3. For VM3
 
 `VBoxManage clonehd /data/VirtualBox/Templates/flatcar_production_3975.2.1.vdi my_vm03.vdi`
 
-3.1 Resize virtual disk to 20 GB
+   3.1 Resize virtual disk to 20 GB
 
-`VBoxManage modifyhd my_vm03.vdi --resize 20480`
+      `VBoxManage modifyhd my_vm03.vdi --resize 20480`
 
 
 
-### Deploying a new virtual machine on VirtualBox 
+### Deploying a new virtual machine on VirtualBox
+
+#### VM1 (master01) 
+
+* Open VirtualBox Manager and go to Machine > New.
+
+>   Name: master01
+
+> ISO Image: ~/flatcar/my_vm01.iso
+
+> Type : the desired machine name and choose ‘Linux’ as the type and ‘Linux 2.6 / 3.x / 4.x / 5.x (64 bit)’ as the version.
+
+Next, **Hardware** :
+
+> Base Memory : 8192MB
+> Processors : 4
+
+Next, **Virtual Hard disk**
+
+>  choose "Use an existing virtual hard drive file" (my_vm01.vdi) and find the new cloned image.
+>  Next, make sure that all the informations in the summary are correct and hit the "Finish" button to create the virtual machine.
+
+
+#### VM2 (node01) 
+
+
+* Open VirtualBox Manager and go to Machine > New.
+
+>   Name: node01
+
+> ISO Image: ~/flatcar/my_vm01.iso
+
+> Type : the desired machine name and choose ‘Linux’ as the type and ‘Linux 2.6 / 3.x / 4.x / 5.x (64 bit)’ as the version.
+
+Next, **Hardware** :
+
+> Base Memory : 4096MB
+> Processors : 2
+
+Next, **Virtual Hard disk**
+
+>  choose "Use an existing virtual hard drive file" (my_vm02.vdi) and find the new cloned image.
+>  Next, make sure that all the informations in the summary are correct and hit the "Finish" button to create the virtual machine.
+
+
+#### VM3 (node02)
+
+
+* Open VirtualBox Manager and go to Machine > New.
+
+>   Name: node02
+
+> ISO Image: ~/flatcar/my_vm01.iso
+
+> Type : the desired machine name and choose ‘Linux’ as the type and ‘Linux 2.6 / 3.x / 4.x / 5.x (64 bit)’ as the version.
+
+Next, **Hardware** :
+
+> Base Memory : 4096MB
+> Processors : 2
+
+Next, **Virtual Hard disk**
+
+>  choose "Use an existing virtual hard drive file" (my_vm02.vdi) and find the new cloned image.
+>  Next, make sure that all the informations in the summary are correct and hit the "Finish" button to create the virtual machine.
+
+:+1: To easily log into the virtual machines, I recommend you to go to the virtual machine settings and click the Network and change the parameter **Attached to** from **NAT** to Bridge Adapter, this way, **your virtual machine will get an IP address from your router**.
+
+ssh core@VM_IP_Address
+
+If you want to keep using the NAT with the NAT IP 10.0.2.15, go to the virtual machine settings and click the Network tab then Port Forwarding. Add the rule “Host Port: 2222; Guest Port 22” then connect using the command.
+
+`ssh core@localhost -p2222`
+
+
+## Deploy Kubernetes
+
+
+
+
+
