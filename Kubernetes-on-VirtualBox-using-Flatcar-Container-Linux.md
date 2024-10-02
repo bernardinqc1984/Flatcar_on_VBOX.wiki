@@ -259,33 +259,54 @@ If you want to keep using the NAT with the NAT IP 10.0.2.15, go to the virtual m
 
 ### Result
 
-        PLAY RECAP           
-        ****************************************************************************************************************************
-        master01                   : ok=684  changed=127  unreachable=0    failed=0    skipped=1261 rescued=0    ignored=10
-        node01                     : ok=461  changed=79   unreachable=0    failed=0    skipped=751  rescued=0    ignored=3
-        node02                     : ok=461  changed=79   unreachable=0    failed=0    skipped=751  rescued=0    ignored=3
+        PLAY RECAP *********************************************************************************************************************************************************************************
+        master01                   : ok=580  changed=39   unreachable=0    failed=0    skipped=1121 rescued=0    ignored=2   
+        node01                     : ok=381  changed=21   unreachable=0    failed=0    skipped=678  rescued=0    ignored=2   
+        node02                     : ok=381  changed=21   unreachable=0    failed=0    skipped=682  rescued=0    ignored=2   
 
-        Monday 1 October 2024  18:35:07 +0300 (0:00:00.035)       1:56:10.043 *******
-        ===============================================================================
-        container-engine/containerd : download_file | Download item ----------------------------------------------------------------- 1198.28s
-        download : download_file | Download item ------------------------------------------------------------------------------------ 1082.30s
-        bootstrap-os : Run bootstrap. ----------------------------------------------------------------------------------------------- 906.86s
-        download : download_file | Download item ------------------------------------------------------------------------------------ 740.89s
-        download : download_file | Download item ------------------------------------------------------------------------------------ 325.12s
-        download : download_container | Download image if required ------------------------------------------------------------------ 261.87s
-        container-engine/runc : download_file | Download item ----------------------------------------------------------------------- 222.89s
-        container-engine/nerdctl : download_file | Download item -------------------------------------------------------------------- 216.89s
-        download : download_container | Download image if required ------------------------------------------------------------------ 179.04s
-        download : download_container | Download image if required ------------------------------------------------------------------ 146.23s
-        download : download_file | Download item ------------------------------------------------------------------------------------ 142.42s
-        download : download_container | Download image if required ------------------------------------------------------------------ 134.31s
-        download : download_container | Download image if required ------------------------------------------------------------------ 131.73s
-        download : download_container | Download image if required ------------------------------------------------------------------ 119.94s
-        download : download_file | Download item ------------------------------------------------------------------------------------ 87.45s
-        download : download_container | Download image if required ------------------------------------------------------------------ 79.16s
-        download : download_container | Download image if required ------------------------------------------------------------------ 70.60s
-        download : download_file | Download item ------------------------------------------------------------------------------------ 55.45s
-        download : download_file | Download item ------------------------------------------------------------------------------------- 276.23s
+        Wednesday 02 October 2024  07:44:24 -0400 (0:00:00.419)       0:23:39.452 ***** 
+        =============================================================================== 
+        download : Download_file | Download item ------------------------------------------------------------------------------------------------------------------------------------------- 61.44s
+        /home/charlesz/Documents/GIT/kubespray/roles/download/tasks/download_file.yml:58 ----------------------------------------------------------------------------------------------------------
+        container-engine/containerd : Download_file | Download item ------------------------------------------------------------------------------------------------------------------------ 57.50s
+        /home/charlesz/Documents/GIT/kubespray/roles/download/tasks/download_file.yml:58 ----------------------------------------------------------------------------------------------------------
+        download : Download_file | Download item ------------------------------------------------------------------------------------------------------------------------------------------- 47.97s
+        /home/charlesz/Documents/GIT/kubespray/roles/download/tasks/download_file.yml:58 ----------------------------------------------------------------------------------------------------------
+        download : Download_file | Download item ------------------------------------------------------------------------------------------------------------------------------------------- 44.01s
+        /home/charlesz/Documents/GIT/kubespray/roles/download/tasks/download_file.yml:58 ----------------------------------------------------------------------------------------------------------
+        container-engine/crictl : Download_file | Download item ---------------------------------------------------------------------------------------------------------------------------- 41.98s
+        /home/charlesz/Documents/GIT/kubespray/roles/download/tasks/download_file.yml:58 ----------------------------------------------------------------------------------------------------------
+        download : Download_file | Download item ------------------------------------------------------------------------------------------------------------------------------------------- 36.49s
+        /home/charlesz/Documents/GIT/kubespray/roles/download/tasks/download_file.yml:58 ----------------------------------------------------------------------------------------------------------
+        container-engine/runc : Download_file | Download item ------------------------------------------------------------------------------------------------------------------------------ 35.96s
+        /home/charlesz/Documents/GIT/kubespray/roles/download/tasks/download_file.yml:58 ----------------------------------------------------------------------------------------------------------
+        container-engine/nerdctl : Download_file | Download item --------------------------------------------------------------------------------------------------------------------------- 32.82s
+        /home/charlesz/Documents/GIT/kubespray/roles/download/tasks/download_file.yml:58 ----------------------------------------------------------------------------------------------------------
+        bootstrap-os : Create remote_tmp for it is used by another module ------------------------------------------------------------------------------------------------------------------ 30.92s
+        /home/charlesz/Documents/GIT/kubespray/roles/bootstrap-os/tasks/main.yml:35 ---------------------------------------------------------------------------------------------------------------
+        kubernetes-apps/ansible : Kubernetes Apps | Lay Down CoreDNS templates ------------------------------------------------------------------------------------------------------------- 24.57s
+        /home/charlesz/Documents/GIT/kubespray/roles/kubernetes-apps/ansible/tasks/coredns.yml:2 --------------------------------------------------------------------------------------------------
+        download : Download_file | Download item ------------------------------------------------------------------------------------------------------------------------------------------- 24.19s
+        /home/charlesz/Documents/GIT/kubespray/roles/download/tasks/download_file.yml:58 ----------------------------------------------------------------------------------------------------------
+        kubernetes/kubeadm : Restart all kube-proxy pods to ensure that they load the new configmap ---------------------------------------------------------------------------------------- 23.65s
+        /home/charlesz/Documents/GIT/kubespray/roles/kubernetes/kubeadm/tasks/main.yml:204 --------------------------------------------------------------------------------------------------------
+        kubernetes-apps/ansible : Kubernetes Apps | Start Resources ------------------------------------------------------------------------------------------------------------------------ 21.67s
+        /home/charlesz/Documents/GIT/kubespray/roles/kubernetes-apps/ansible/tasks/main.yml:30 ----------------------------------------------------------------------------------------------------
+        container-engine/containerd : Containerd | Unpack containerd archive --------------------------------------------------------------------------------------------------------------- 20.06s
+        /home/charlesz/Documents/GIT/kubespray/roles/container-engine/containerd/tasks/main.yml:34 ------------------------------------------------------------------------------------------------
+        network_plugin/cni : CNI | Copy cni plugins ---------------------------------------------------------------------------------------------------------------------------------------- 19.78s
+        /home/charlesz/Documents/GIT/kubespray/roles/network_plugin/cni/tasks/main.yml:10 ---------------------------------------------------------------------------------------------------------
+        network_plugin/calico : Calico | Copy calicoctl binary from download dir ----------------------------------------------------------------------------------------------------------- 19.27s
+        /home/charlesz/Documents/GIT/kubespray/roles/network_plugin/calico/tasks/install.yml:12 ---------------------------------------------------------------------------------------------------
+        download : Download_file | Download item ------------------------------------------------------------------------------------------------------------------------------------------- 18.38s
+        /home/charlesz/Documents/GIT/kubespray/roles/download/tasks/download_file.yml:58 ----------------------------------------------------------------------------------------------------------
+        container-engine/crictl : Copy crictl binary from download dir --------------------------------------------------------------------------------------------------------------------- 14.29s
+        /home/charlesz/Documents/GIT/kubespray/roles/container-engine/crictl/tasks/crictl.yml:14 --------------------------------------------------------------------------------------------------
+        network_plugin/calico : Calico | Create calico manifests --------------------------------------------------------------------------------------------------------------------------- 13.07s
+        /home/charlesz/Documents/GIT/kubespray/roles/network_plugin/calico/tasks/install.yml:371 --------------------------------------------------------------------------------------------------
+        container-engine/crictl : Extract_file | Unpacking archive ------------------------------------------------------------------------------------------------------------------------- 11.14s
+        /home/charlesz/Documents/GIT/kubespray/roles/download/tasks/extract_file.yml:2 ------------------------------------------------------------------------------------------------------------
+
 
 
 ### Login to one of the ckuster machines
